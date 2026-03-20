@@ -67,6 +67,12 @@ anvil
 forge script script/SwapImpactDeploy.s.sol:SwapImpactDeploy --broadcast --fork-url http://localhost:8545
 ```
 
+6. Run the full pool flow (create pool, add liquidity, swap):
+
+```bash
+forge script script/PoolFlow.s.sol:PoolFlow --broadcast --fork-url http://localhost:8545
+```
+
 ## Helper Config
 
 Update `script/HelperConfig.s.sol` for chain-specific pool manager addresses. The file now includes chain constants and mappings for:
@@ -88,6 +94,28 @@ forge snapshot
 anvil
 ```
 
+## Makefile Commands
+
+The project includes a Makefile with convenient shortcuts for common tasks:
+
+- `make build` — Build the contracts
+- `make test` — Run all tests
+- `make format` — Format the code
+- `make snapshot` — Generate gas snapshots
+- `make anvil` — Start local Anvil node
+- `make deploy-local` — Deploy to local Anvil node
+- `make deploy` — Deploy to specified network (requires NETWORK_ARGS)
+- `make clean` — Clean build artifacts
+- `make install` — Install dependencies
+- `make update` — Update dependencies
+- `make remove` — Remove git submodules
+
+For deployment to specific networks, use the appropriate target or set NETWORK_ARGS:
+
+```bash
+make deploy NETWORK_ARGS="--rpc-url $RPC_URL --private-key $PRIVATE_KEY --broadcast"
+```
+
 ## Deploy on Mainnet/Testnet
 
 Set `RPC_URL` and `PRIVATE_KEY` in your shell, then run:
@@ -96,7 +124,23 @@ Set `RPC_URL` and `PRIVATE_KEY` in your shell, then run:
 forge script script/SwapImpactDeploy.s.sol:SwapImpactDeploy --rpc-url $RPC_URL --private-key $PRIVATE_KEY --broadcast
 ```
 
-## Tips for Hackathon
+## Pool Flow Script
+
+The `PoolFlow.s.sol` script demonstrates a complete flow for creating a pool, adding liquidity, and performing a swap with the SwapImpact hook:
+
+1. Deploys two test ERC20 tokens (TokenA and TokenB).
+2. Deploys the SwapImpactNFT and SwapImpactFeesHook contracts.
+3. Creates and initializes a Uniswap v4 pool with dynamic fees and the hook enabled.
+4. Adds liquidity to the pool.
+5. Performs a swap, triggering the hook's price impact calculation and NFT minting.
+
+Run the pool flow script locally:
+
+```bash
+forge script script/PoolFlow.s.sol:PoolFlow --broadcast --fork-url http://localhost:8545
+```
+
+This script is useful for testing the full integration of the SwapImpact system in a local environment.
 
 - Keep contract interfaces small and gas-efficient
 - Use `forge test --match-path test/YourTest.t.sol` for targeted tests

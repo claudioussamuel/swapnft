@@ -19,7 +19,7 @@ import {SwapImpactNFT} from "./SwapImpactNFT.sol";
 
 /**
  * @title  SwapImpactFeesHook
- * @author security-focused Uniswap v4 hook
+ * @author Opoku Claudious Samuel Mensah
  *
  * ┌──────────────────────────────────────────────────────────────────────────┐
  * │  SYSTEM OVERVIEW                                                         │
