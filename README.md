@@ -1,73 +1,117 @@
-## Foundry
+# SwapNFT Hackathon Project
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+A simple swap pool / NFT swapper smart contract system built for the hackathon. This repository uses Foundry for smart contract development, testing, and deployment.
 
-Foundry consists of:
+## Project Overview
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+This hackathon project implements a Uniswap v4 hook + NFT incentive mechanism called SwapImpact.
 
-## Documentation
+### What it does
 
-https://book.getfoundry.sh/
+- Users swap tokens in a Uniswap v4 dynamic-fee pool.
+- A hook measures post-swap price impact and awards a tiered, soulbound NFT to the swapper.
+- For the next swap, the hook burns the NFT and applies a fee discount based on tier.
 
-## Usage
+### Core Contracts
 
-### Build
+- `SwapImpactFeesHook.sol` — dynamic fee hook that snapshots sqrt-price, calculates price impact, mints/burns NFTs, and applies discounts.
+- `SwapImpactNFT.sol` — soulbound NFT contract that tracks per-user tier NFTs and prevents transfer.
+- `HelperConfig.s.sol` — chain pool manager config mapping for multi-chain deployment.
 
-```shell
-$ forge build
+### Tier Structure
+
+| Tier | Impact Range | Fee Discount |
+|------|--------------|--------------|
+| TIER_1 | 0.00% – 0.10% | 20% |
+| TIER_2 | 0.10% – 0.50% | 40% |
+| TIER_3 | 0.50% – 1.00% | 60% |
+| TIER_4 | 1.00% – 2.00% | 75% |
+| TIER_5 | >2.00% | 90% |
+
+### Architecture
+
+1. Deploy `SwapImpactNFT` and `SwapImpactFeesHook` to your pool.
+2. Enable the hook for swap operations in Uniswap v4 pool.
+3. Users swap through router and pass their EOA in `hookData` (abi-encoded address).
+4. Before swap: existing tier NFT burned and discount applied.
+5. After swap: new impact tier computed and NFT minted for next swap.
+
+1. Install Foundry (if not installed):
+
+```bash
+curl -L https://foundry.paradigm.xyz | bash
+foundryup
 ```
 
-### Test
+2. Install dependencies (if any) and build:
 
-```shell
-$ forge test
+```bash
+forge build
 ```
 
-### Format
+3. Run tests:
 
-```shell
-$ forge fmt
+```bash
+forge test
 ```
 
-### Gas Snapshots
+4. Start local node:
 
-```shell
-$ forge snapshot
+```bash
+anvil
 ```
 
-### Anvil
+5. Deploy locally:
 
-```shell
-$ anvil
+```bash
+forge script script/SwapImpactDeploy.s.sol:SwapImpactDeploy --broadcast --fork-url http://localhost:8545
 ```
 
-### Deploy
+## Helper Config
 
-```shell
-$ make deploy-local
-$ make deploy
+Update `script/HelperConfig.s.sol` for chain-specific pool manager addresses. The file now includes chain constants and mappings for:
+- Ethereum (1)
+- Unichain (130)
+- Optimism (10)
+- Base (8453)
+- Unichain Sepolia (1301)
+- Sepolia (11155111)
+- Base Sepolia (84532)
+
+## Common Commands
+
+```bash
+forge build
+forge test
+forge fmt
+forge snapshot
+anvil
 ```
 
-or directly:
+## Deploy on Mainnet/Testnet
 
-```shell
-$ forge script script/SwapImpactDeploy.s.sol:SwapImpactDeploy --rpc-url <your_rpc_url> --private-key <your_private_key> --broadcast
+Set `RPC_URL` and `PRIVATE_KEY` in your shell, then run:
+
+```bash
+forge script script/SwapImpactDeploy.s.sol:SwapImpactDeploy --rpc-url $RPC_URL --private-key $PRIVATE_KEY --broadcast
 ```
 
-### Help
+## Tips for Hackathon
 
-```shell
-$ cast <subcommand>
+- Keep contract interfaces small and gas-efficient
+- Use `forge test --match-path test/YourTest.t.sol` for targeted tests
+- Use `forge snapshot` and `forge snapshot --gas-report` for gas checks
+- Use `cast` to interact quickly:
+
+```bash
+cast send <contract> "functionName(...)" --private-key $PRIVATE_KEY --rpc-url $RPC_URL
 ```
 
-### Help
+## Useful References
 
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+- Foundry Book: https://book.getfoundry.sh/
+- Solidity docs: https://docs.soliditylang.org/
+
+---
+
+This README is tailored for this hackathon project and includes the core workflow you need to iterate fast and deploy.
